@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Регистрация пользователя</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        input.error-input {
+            border-color: #e74c3c;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 5px;
+            display: block;
+        }
+
+        .success {
+            color: #27ae60;
+            font-size: 16px;
+            text-align: center;
+            padding: 15px;
+            background: #d5f4e6;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Регистрация пользователя</h2>
+        <form id="registrationForm">
+            <div class="form-group">
+                <label for="username">Имя пользователя:</label>
+                <input type="text" id="username" name="username" placeholder="Введите имя пользователя">
+                <span class="error" id="usernameError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" placeholder="Введите ваш email">
+                <span class="error" id="emailError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="password">Пароль:</label>
+                <input type="password" id="password" name="password" placeholder="Не менее 6 символов">
+                <span class="error" id="passwordError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="confirmPassword">Подтверждение пароля:</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Повторите пароль">
+                <span class="error" id="confirmPasswordError"></span>
+            </div>
+            
+            <div class="form-group">
+                <label for="age">Возраст:</label>
+                <input type="number" id="age" name="age" placeholder="От 18 до 100 лет">
+                <span class="error" id="ageError"></span>
+            </div>
+            
+            <button type="submit">Зарегистрироваться</button>
+        </form>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById('registrationForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const age = document.getElementById('age').value;
+
+            let isValid = true;
+
+            // Сброс ошибок и стилей
+            document.querySelectorAll('.error').forEach(el => el.textContent = '');
+            document.querySelectorAll('input').forEach(input => input.classList.remove('error-input'));
+
+            // Валидация имени пользователя
+            if (username.length < 3) {
+                showError('usernameError', 'Имя должно быть не менее 3 символов', 'username');
+                isValid = false;
+            } else if (!/^[a-zA-Zа-яА-Я0-9]+$/.test(username)) {
+                showError('usernameError', 'Имя должно содержать только буквы и цифры', 'username');
+                isValid = false;
+            }
+
+            // Валидация email
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('emailError', 'Введите корректный email адрес', 'email');
+                isValid = false;
+            }
+
+            // Валидация пароля
+            if (password.length < 6) {
+                showError('passwordError', 'Пароль должен быть не менее 6 символов', 'password');
+                isValid = false;
+            }
+
+            // Подтверждение пароля
+            if (password !== confirmPassword) {
+                showError('confirmPasswordError', 'Пароли не совпадают', 'confirmPassword');
+                isValid = false;
+            }
+
+            // Валидация возраста
+            if (age < 18 || age > 100 || !age) {
+                showError('ageError', 'Возраст должен быть от 18 до 100 лет', 'age');
+                isValid = false;
+            }
+
+            if (isValid) {
+                // Отправка данных на сервер
+                fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password,
+                        age: parseInt(age)
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    const resultEl = document.getElementById('result');
+                    if (data.success) {
+                        resultEl.innerHTML = `<div class="success">
+                            <strong>✅ ${data.message}</strong><br>
+                            Добро пожаловать, ${data.user.username}!<br>
+                            Ваш email: ${data.user.email}
+                        </div>`;
+                        document.getElementById('registrationForm').reset();
+                    } else {
+                        // Показываем конкретные ошибки с сервера
+                        if (data.errors) {
+                            data.errors.forEach(error => {
+                                // Находим поле для ошибки и показываем её
+                                if (error.includes('username') || error.includes('Имя пользователя')) {
+                                    showError('usernameError', error, 'username');
+                                } else if (error.includes('email') || error.includes('Email')) {
+                                    showError('emailError', error, 'email');
+                                } else if (error.includes('пароль') || error.includes('password')) {
+                                    showError('passwordError', error, 'password');
+                                } else if (error.includes('возраст') || error.includes('age')) {
+                                    showError('ageError', error, 'age');
+                                } else {
+                                    resultEl.innerHTML = `<div class="error">${data.message}</div>`;
+                                }
+                            });
+                        } else {
+                            resultEl.innerHTML = `<div class="error">${data.message}</div>`;
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('result').innerHTML = '<div class="error">Ошибка соединения с сервером</div>';
+                });
+            }
+        });
+
+        function showError(elementId, message, inputId) {
+            document.getElementById(elementId).textContent = message;
+            document.getElementById(inputId).classList.add('error-input');
+        }
+
+        // Реальная валидация при вводе (опционально)
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                this.classList.remove('error-input');
+                const errorElement = document.getElementById(this.id + 'Error');
+                if (errorElement) {
+                    errorElement.textContent = '';
+                }
+            });
+        });
+    </script>
+</body>
+</html> 
